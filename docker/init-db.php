@@ -5,6 +5,7 @@
  *  - otherwise: runs the files in database/migrations/ that this database hasn't had yet.
  * Which migrations have run is kept in the schema_migrations table.
  * Set SKIP_SEED=1 to create the tables without the demo data.
+ * Set REFRESH_DEMO=1 to also run database/refresh_demo.sql on every start (sample trips only).
  */
 
 require '/var/www/html/config/config.php';
@@ -98,3 +99,8 @@ foreach ($migrations as $file) {
     $ran++;
 }
 if ($ran === 0) echo "init-db: database is up to date\n";
+
+// REFRESH_DEMO=1: move the sample trips' dates up to now on every start (database/refresh_demo.sql).
+if (getenv('REFRESH_DEMO') && is_file(SQL_DIR . '/refresh_demo.sql')) {
+    if (run_sql_file($db, SQL_DIR . '/refresh_demo.sql')) echo "init-db: refreshed the demo data\n";
+}
